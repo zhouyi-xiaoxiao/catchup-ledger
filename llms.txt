@@ -1,0 +1,10 @@
+# catchup-ledger
+
+Local-first Python 3.9+ CLI for action items, deadlines, follow-ups, and items waiting on other people.
+
+- Runtime: Python standard library only.
+- Entry point: `catchup-ledger`.
+- Storage: one versioned JSON ledger with file locking, atomic replacement, fsync, and a backup before writes.
+- Core modules: `models`, `store`, `engine`, `renderer`, `cli`.
+- Tests: `python3 -m unittest discover -s tests -v`.
+- Safety: no network integrations and no credentials are required.

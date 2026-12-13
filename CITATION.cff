@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If catchup-ledger supports your work, please cite it."
+title: "catchup-ledger"
+version: "0.1.0"
+date-released: 2026-01-01
+type: software
+authors:
+  - family-names: Xiaoxiao
+    given-names: Zhouyi
+repository-code: "https://github.com/zhouyi-xiaoxiao/catchup-ledger"
+license: MIT

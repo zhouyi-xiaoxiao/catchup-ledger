@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "catchup-ledger"
+version = "0.1.0"
+description = "A local-first follow-up and waiting-on-others ledger"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [{name = "Zhouyi Xiaoxiao"}]
+dependencies = []
+
+[project.scripts]
+catchup-ledger = "catchup_ledger.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
