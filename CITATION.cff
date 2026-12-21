@@ -1,11 +1,25 @@
 cff-version: 1.2.0
-message: "If catchup-ledger supports your work, please cite it."
 title: "catchup-ledger"
-version: "0.1.0"
-date-released: 2026-01-01
+message: "If catchup-ledger supports your work, please cite it."
 type: software
+abstract: "A local-first, standard-library-only CLI ledger for action items, deadlines, follow-ups, and waiting-on-others work, with stable IDs, audit history, triage views, and crash-safe JSON persistence."
 authors:
-  - family-names: Xiaoxiao
-    given-names: Zhouyi
-repository-code: "https://github.com/zhouyi-xiaoxiao/catchup-ledger"
+  - family-names: Zhouyi
+    given-names: Xiaoxiao
+    affiliation: University of Bristol
+    website: https://zhouyixiaoxiao.com/
+version: 0.1.0
+date-released: 2026-12-13
 license: MIT
+repository-code: "https://github.com/zhouyi-xiaoxiao/catchup-ledger"
+url: "https://github.com/zhouyi-xiaoxiao/catchup-ledger"
+keywords:
+  - follow-up tracking
+  - task ledger
+  - deadlines
+  - triage
+  - audit history
+  - JSON
+  - atomic writes
+  - file locking
+  - Python

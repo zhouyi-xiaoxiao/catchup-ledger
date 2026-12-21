@@ -1,10 +1,27 @@
 # catchup-ledger
 
-Local-first Python 3.9+ CLI for action items, deadlines, follow-ups, and items waiting on other people.
+> Local-first CLI for action items, deadlines, follow-ups, and waiting-on-others work.
 
-- Runtime: Python standard library only.
-- Entry point: `catchup-ledger`.
-- Storage: one versioned JSON ledger with file locking, atomic replacement, fsync, and a backup before writes.
-- Core modules: `models`, `store`, `engine`, `renderer`, `cli`.
-- Tests: `python3 -m unittest discover -s tests -v`.
-- Safety: no network integrations and no credentials are required.
+## Repository and commands
+
+- Code: https://github.com/zhouyi-xiaoxiao/catchup-ledger
+- Python 3.9+ standard library only. Install with `python3 -m pip install -e .`.
+- `init` creates a versioned JSON ledger. `add TITLE --due WHEN --tag TAG` records work.
+- `note`, `wait`, and `snooze` update progress and timing.
+- `triage` groups overdue, chase, near-deadline, waiting, and other open items.
+- `done`, `cancel`, `reopen`, and `export --format json|markdown` preserve history or create portable output.
+
+## Behavior and safety
+
+There are no network integrations or runtime dependencies. A writer lock serializes updates. Writes use a temporary file, flush, fsync, and atomic replacement, retaining the previous file as `.bak`. Schema versioning lets readers reject incompatible data. Review metadata before sharing. `PYTHONPATH=src python3 -m catchup_ledger.cli --help` works from a checkout.
+
+## Code and tests
+
+Modules are `models`, `store`, `engine`, `renderer`, and `cli`. Run `python3 -m unittest discover -s tests -v` and `python3 -m compileall src tests`.
+
+## Author and related entities
+
+- Person: https://zhouyixiaoxiao.com/#person
+- Author: https://github.com/zhouyi-xiaoxiao
+- LinkedIn: https://www.linkedin.com/in/zhouyixiaoxiao/
+- Related: https://github.com/zhouyi-xiaoxiao/opportunity-radar, https://github.com/zhouyi-xiaoxiao/apple-silicon-memory-governor, https://github.com/zhouyi-xiaoxiao/oss-portfolio-guardian, https://github.com/zhouyi-xiaoxiao/tana-audit-harness

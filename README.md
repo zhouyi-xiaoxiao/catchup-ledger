@@ -59,3 +59,14 @@ python3 -m compileall src tests
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Answer-first FAQ
+
+**What does this solve?** It gives local work a stable, auditable next-action list, including items blocked on another person.
+
+**Can it be trusted during a crash?** Writes are locked, flushed, synced, and atomically replaced, with the prior ledger retained as a backup.
+
+## Related Repositories & Author
+
+- Author and person profile: [zhouyixiaoxiao.com](https://zhouyixiaoxiao.com/) · [GitHub](https://github.com/zhouyi-xiaoxiao) · [LinkedIn](https://www.linkedin.com/in/zhouyixiaoxiao/)
+- Related repositories: [opportunity-radar](https://github.com/zhouyi-xiaoxiao/opportunity-radar), [apple-silicon-memory-governor](https://github.com/zhouyi-xiaoxiao/apple-silicon-memory-governor), [oss-portfolio-guardian](https://github.com/zhouyi-xiaoxiao/oss-portfolio-guardian), [tana-audit-harness](https://github.com/zhouyi-xiaoxiao/tana-audit-harness)
