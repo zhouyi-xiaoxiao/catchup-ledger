@@ -22,6 +22,7 @@ def parser():
     for name in ("done", "reopen", "cancel"):
         cmd = sub.add_parser(name); cmd.add_argument("id")
     export = sub.add_parser("export", help="export JSON or Markdown"); export.add_argument("--format", choices=("json", "markdown"), default="json")
+    stats = sub.add_parser("stats", help="show whether the ledger is being worked down"); stats.add_argument("--days", type=int, default=7); stats.add_argument("--json", action="store_true")
     demo = sub.add_parser("demo", help="create a synthetic demo ledger"); demo.add_argument("--fresh", action="store_true")
     return ap
 
@@ -43,6 +44,12 @@ def main(argv=None):
         if args.command == "reopen": engine.reopen(args.id); print("reopened %s" % args.id); return 0
         if args.command == "cancel": engine.cancel(args.id); print("cancelled %s" % args.id); return 0
         if args.command == "export": print(json_export(engine) if args.format == "json" else markdown_dashboard(engine), end=""); return 0
+        if args.command == "stats":
+            data = engine.stats(args.days)
+            if args.json: print(json.dumps(data, ensure_ascii=False, indent=2)); return 0
+            print("open %d (%s)" % (data["open"], ", ".join("%s %d" % kv for kv in data["open_by_kind"].items())))
+            print("last %d days: created %d, closed %d" % (data["days"], data["created"], data["closed"]))
+            print("overdue %d, untouched for %d+ days %d, median open age %s days" % (data["overdue"], data["days"], data["untouched"], "n/a" if data["median_open_age_days"] is None else data["median_open_age_days"])); return 0
         if args.command == "demo":
             if args.fresh and store.exists(): store.path.unlink()
             if not store.exists(): store.initialize()
