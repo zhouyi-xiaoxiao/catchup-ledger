@@ -9,7 +9,7 @@ catchup-ledger answers one practical question: what needs attention next? It kee
 Requires Python 3.9 or newer.
 
 ```bash
-python3 -m pip install -e .
+python3 -m pip install .
 catchup-ledger --file ~/followups.json init
 catchup-ledger --file ~/followups.json add "Review the draft" --due 2d --tag writing
 catchup-ledger --file ~/followups.json wait K1 "Alex" --chase 1d
@@ -27,9 +27,26 @@ The `--file` option is optional. Without it, the CLI uses `ledger.json` in the c
 4. `snooze` hides an item until a relative duration such as `1d` or an ISO date.
 5. `triage` groups overdue work, chase dates, near deadlines, waiting items, and other open items.
 6. `done`, `cancel`, and `reopen` preserve the item and its history.
-7. `export --format json` or `export --format markdown` creates portable output.
+7. `stats --days 7` compares items created and closed, and counts overdue and untouched ones. It only reads.
+8. `export --format json` or `export --format markdown` creates portable output.
 
 Dates accept ISO-8601 values such as `2026-04-15T17:00Z`, as well as `1h`, `2d`, `1w`, `today`, and `tomorrow`.
+
+## Sorting a long ledger with agents
+
+[`workflows/needs-you-triage.js`](workflows/needs-you-triage.js) and [`workflows/agent-lane-routing.js`](workflows/agent-lane-routing.js) are optional Claude Code workflow scripts for a ledger that is too long to read. The first sorts the owner's items and picks at most seven questions. The second sorts items assigned to agents into groups that can be handed out and items that must wait.
+
+Both split the items between readers, build a proposal, and have a separate agent check it. You decide what to apply. The scripts tell the agents not to change anything but cannot enforce it, so keep your usual permission prompts on.
+
+If an item is not read, or the check does not run or names an unknown item, the scripts propose nothing for closing, batching or handing out. The same happens if a proposal contains an unknown item or puts one item in two places. The routing script also requires its plan to place every item. Look at `complete` and `verified` in the result first. `not_selected` (triage) and `unplaced` (routing) list the items that ended up nowhere. Before using a proposal, apply the checker's `question_fixes` to the questions and a group's `brief_fixes` to its brief.
+
+To run one, ask Claude Code to run the script file as a workflow. They need its workflow runtime and do not run under plain Node. Run `catchup-ledger triage` first, because it reopens snoozed items whose time has come and the command below lists only open items. Both scripts take `{"ledger": "/abs/path/ledger.json", "today": "YYYY-MM-DD", "ids": ["K1", "K2"]}` as arguments, with optional `readers` and `assignee`. `ids` is the list of items to sort, and the scripts check the agents' answers against it. This prints the owner's items; for the routing script, replace `("owner", "")` with `("agent",)`:
+
+```bash
+catchup-ledger --file ~/followups.json list --status open | python3 -c 'import json, sys; print(json.dumps([x["id"] for x in json.load(sys.stdin) if x["kind"] != "waiting_on" and x["assignee"] in ("owner", "")]))'
+```
+
+The scripts read the ledger through agents, so item text goes to whichever model provider you use. The CLI itself stays offline.
 
 ## Storage and safety
 

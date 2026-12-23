@@ -5,15 +5,20 @@
 ## Repository and commands
 
 - Code: https://github.com/zhouyi-xiaoxiao/catchup-ledger
-- Python 3.9+ standard library only. Install with `python3 -m pip install -e .`.
+- Python 3.9+ standard library only. Install with `python3 -m pip install .`.
 - `init` creates a versioned JSON ledger. `add TITLE --due WHEN --tag TAG` records work.
 - `note`, `wait`, and `snooze` update progress and timing.
 - `triage` groups overdue, chase, near-deadline, waiting, and other open items.
+- `stats --days N [--json]` reports created, closed, overdue, and untouched counts without writing.
 - `done`, `cancel`, `reopen`, and `export --format json|markdown` preserve history or create portable output.
 
 ## Behavior and safety
 
 There are no network integrations or runtime dependencies. A writer lock serializes updates. Writes use a temporary file, flush, fsync, and atomic replacement, retaining the previous file as `.bak`. Schema versioning lets readers reject incompatible data. Review metadata before sharing. `PYTHONPATH=src python3 -m catchup_ledger.cli --help` works from a checkout.
+
+## Workflow scripts
+
+- `workflows/needs-you-triage.js`, `workflows/agent-lane-routing.js`: optional Claude Code workflow scripts for long ledgers. They return a proposal and tell their agents not to change anything, but cannot enforce it.
 
 ## Code and tests
 

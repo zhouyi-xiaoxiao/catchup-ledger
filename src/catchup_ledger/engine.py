@@ -2,6 +2,7 @@
 from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 import re
+from statistics import median
 from .models import HistoryEvent, ItemKind, ItemStatus, LedgerItem, utc_now
 
 class EngineError(Exception): pass
@@ -100,5 +101,22 @@ class LedgerEngine:
             chase = [x for x in open_items if dt_value(x.chase_at) and dt_value(x.chase_at) <= now and x.status == ItemStatus.OPEN]
             waiting = [x for x in open_items if x.kind == ItemKind.WAITING_ON and x.status == ItemStatus.OPEN]
             return {"now": now.isoformat().replace("+00:00", "Z"), "all": open_items, "overdue": overdue, "due_soon": due_soon, "chase": chase, "waiting": waiting}
+    def stats(self, days=7, now=None):
+        """Read-only flow and age numbers. Never wakes snoozed items or writes the ledger."""
+        if days < 1: raise EngineError("days must be at least 1")
+        now = now or datetime.now(UTC)
+        try: cut = now - timedelta(days=days)
+        except OverflowError as exc: raise EngineError("days is too large") from exc
+        items = self.store.load().items
+        active = [x for x in items if x.status in (ItemStatus.OPEN, ItemStatus.SNOOZED)]
+        created = [x for x in items if dt_value(x.created_at) and dt_value(x.created_at) >= cut]
+        closed = [x for x in items if x.status in (ItemStatus.DONE, ItemStatus.CANCELLED) and dt_value(x.completed_at) and dt_value(x.completed_at) >= cut]
+        ages = [(now - dt_value(x.created_at)).total_seconds() / 86400 for x in active if dt_value(x.created_at)]
+        overdue = [x for x in active if x.status == ItemStatus.OPEN and dt_value(x.due_at) and dt_value(x.due_at) < now]
+        untouched = [x for x in active if dt_value(x.updated_at) and dt_value(x.updated_at) < cut]
+        return {"now": now.isoformat().replace("+00:00", "Z"), "days": days, "total": len(items), "open": len(active),
+                "open_by_kind": {k.value: sum(1 for x in active if x.kind == k) for k in ItemKind},
+                "created": len(created), "closed": len(closed), "closed_per_created": round(len(closed) / len(created), 2) if created else None,
+                "overdue": len(overdue), "untouched": len(untouched), "median_open_age_days": round(median(ages), 1) if ages else None}
     def duplicates(self):
         rows = self.search(status=ItemStatus.OPEN); return [(left, right) for i, left in enumerate(rows) for right in rows[i + 1:] if left.title.casefold() == right.title.casefold()]
